@@ -6,7 +6,7 @@ React 19, Three.js, React Three Fiber e shaders GLSL. No ar em https://language-
 
 ## Executar
 
-Precisa do [Node.js](https://nodejs.org) 20.19 ou mais novo.
+Precisa do [Node.js](https://nodejs.org) 22.19 ou mais novo.
 
 ```bash
 npm install

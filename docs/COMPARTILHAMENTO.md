@@ -121,6 +121,8 @@ Para publicar do próprio computador: `npx wrangler login` e depois `npm run dep
 
 ## Testar no computador
 
+No Windows, dois cliques em `testar.bat` fazem tudo e abrem o site. Pelo terminal:
+
 ```bash
 npm install
 npm run build
