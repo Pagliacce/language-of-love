@@ -5,7 +5,9 @@ import { TIME } from '../config/timeline.js'
 import { closingText } from '../lib/phrases.js'
 import { useFrameLoop } from './useFrameLoop.js'
 
-const FADE = 2.4
+const FADE = 1.45 // segundos que cada parágrafo leva para surgir
+const PAUSE = 0.21 // respiro entre parágrafos
+const REST = 3.6 //   tempo final com tudo na tela
 
 export default function ClosingMessage({ settings }) {
   const ref = useRef()
@@ -38,9 +40,9 @@ export default function ClosingMessage({ settings }) {
 
   // Cada parágrafo espera o tempo de leitura do anterior.
   const total = Math.max(1, text.length)
-  const pace = Math.min(0.036, (TIME.end - TIME.quote - FADE - 6) / total)
+  const pace = Math.min(0.0216, (TIME.end - TIME.quote - FADE - REST) / total)
   let read = 0
-  const starts = lines.map((l) => { const s = TIME.quote + read; read += l.length * pace + 0.35; return s })
+  const starts = lines.map((l) => { const s = TIME.quote + read; read += l.length * pace + PAUSE; return s })
 
   useFrameLoop(() => {
     if (!ref.current) return

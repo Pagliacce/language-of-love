@@ -1,5 +1,10 @@
 import { clock } from './clock.js'
 import { clamp } from './random.js'
+import { SHOW_LEAF, TIME } from '../config/timeline.js'
+
+const smooth = (t, a, b) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k) }
+// Folha do close na apresentação. Se a declaração dela foi desligada, outra que tenha.
+export const shownLeaf = (petals) => { const l = petals.filter((p) => p.leaf); return l[SHOW_LEAF]?.message ? l[SHOW_LEAF] : l.find((p) => p.message) ?? l[SHOW_LEAF] }
 
 // Estado do modo "Explorar pétalas". A cena lê daqui a cada quadro.
 //  goal: null = apresentação | 'rose' = rosa inteira | número = posição em petals
@@ -8,6 +13,7 @@ export const explorer = {
   goal: null,
   scene: 0, //  0 = momento da animação, 1 = rosa toda aberta
   dim: 0, //    o mesmo, aliviado durante o voo
+  own: 0, //    destaque pedido pela exploração
   focus: 0, //  quanto a cena está concentrada numa pétala
   weight: new Float32Array(0), // destaque de cada parte
   offAz: 0, offEl: 0, // ajuste fino feito com o dedo
@@ -29,6 +35,8 @@ export const explorer = {
   load(petals, partCount) {
     this.petals = petals
     this.weight = new Float32Array(partCount)
+    this.eased = new Float32Array(partCount) // só a parte da exploração
+    this.show = shownLeaf(petals)?.part ?? -1
     if (typeof this.goal === 'number') this.goal = Math.min(this.goal, petals.length - 1)
     this.version++
   },
@@ -96,12 +104,17 @@ export const explorer = {
     this.scene = clamp(this.scene + (this.goal === null ? -d : d) / 1.9)
     const on = typeof this.goal === 'number'
     const ease = 1 - Math.exp(-d * 3.2)
-    this.focus += ((on ? 1 : 0) - this.focus) * ease
-    if (this.focus < 0.002 && !on) this.focus = 0
+    this.own += ((on ? 1 : 0) - this.own) * ease
+    if (this.own < 0.002 && !on) this.own = 0
+    // na apresentação, o close da folha usa o mesmo destaque, guiado pelo tempo
+    const [a, b, c, e] = TIME.leaf
+    const show = on ? 0 : smooth(clock.t, a, b) * (1 - smooth(clock.t, c, e)) * (1 - this.scene)
+    this.focus = Math.max(this.own, show)
     const sel = on ? this.petals[this.goal]?.part : -1
     for (let i = 0; i < this.weight.length; i++) {
-      this.weight[i] += ((i === sel ? 1 : 0) - this.weight[i]) * ease
-      if (this.weight[i] < 0.002) this.weight[i] = 0
+      this.eased[i] += ((i === sel ? 1 : 0) - this.eased[i]) * ease
+      if (this.eased[i] < 0.002) this.eased[i] = 0
+      this.weight[i] = i === this.show ? Math.max(this.eased[i], show) : this.eased[i]
     }
     this.dim = this.focus * (1 - 0.6 * this.travel)
     const k = this.scene * this.scene * (3 - 2 * this.scene)

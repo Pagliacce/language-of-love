@@ -2,8 +2,7 @@ import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CAMERA, TIME } from '../config/timeline.js'
-import { bladePoint } from '../lib/rose.js'
-import { explorer } from '../lib/explorer.js'
+import { explorer, shownLeaf } from '../lib/explorer.js'
 import { layout } from '../lib/layout.js'
 import { clock } from '../lib/clock.js'
 
@@ -51,31 +50,20 @@ function fitPlant(el, halfH, halfV, top, bottom) {
   return { d, y }
 }
 
-function leafFrame(leaf, [u, v]) {
-  const x = u * leaf.W, s = v * leaf.L, e = 0.02
-  const P = (a, b) => new THREE.Vector3(...bladePoint(leaf, a, b, 1))
-  const p = P(x, s)
-  const n = P(x + e, s).sub(p).cross(P(x, s + e).sub(p)).normalize()
-  if (n.y > 0) n.negate() // por baixo da folha, com a flor ao fundo
-  return { p, n }
-}
-
 export default function CameraRig({ rose }) {
   const path = useMemo(() => {
-    const leaf = rose.parts.find((p) => p.leaf)
     let prev = 0
     const keys = CAMERA.map((k) => {
-      let { az, el, target } = k
+      let { az, el, target, fit } = k
       if (k.leaf) {
-        const f = leafFrame(leaf, k.leaf)
-        target = f.p.toArray()
-        az = Math.atan2(f.n.x, f.n.z) / RAD
-        el = Math.asin(f.n.y) / RAD
+        const { view, p } = shownLeaf(rose.petals)
+        ;({ target, az, el } = view)
+        fit = [2 * p.W * fit[0], p.L * fit[1]]
         while (az - prev > 180) az -= 360
         while (az - prev < -180) az += 360
       }
       prev = az
-      return { t: k.t, az, el, target, w: Math.log(k.fit[0]), h: Math.log(k.fit[1]), dof: k.dof }
+      return { t: k.t, az, el, target, w: Math.log(fit[0]), h: Math.log(fit[1]), dof: k.dof }
     })
     const ts = keys.map((k) => k.t)
     const f = (g) => pchip(ts, keys.map(g))
