@@ -1,0 +1,2 @@
+Opcional. Coloque aqui um arquivo de áudio que você tem direito de usar
+e aponte para ele em "file", no arquivo src/config/music.js.
