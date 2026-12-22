@@ -6,7 +6,7 @@ import { CLOSING_MESSAGE, originalLeaves, originalMessages } from './messages.js
 // ─────────────────────────────────────────────────────────────
 export const DEFAULTS = {
   // Pessoa homenageada
-  name: 'Yasmin',
+  name: 'meu amor',
   nameInRose: true, //   o nome aparece nas frases que formam a rosa?
   nameFrequency: 0.14, // fração das palavras que leva o nome (0 a 0.5)
 

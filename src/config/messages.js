@@ -1,15 +1,15 @@
-// As 10 mensagens pessoais gravadas nas pétalas. Também editáveis no site.
+// As 10 mensagens de exemplo gravadas nas pétalas. Também editáveis no site.
 export const SPECIAL_MESSAGES = [
-  'Você ainda é meu lugar favorito',
-  'Perdoe minhas imperfeições, minha rainha',
-  'Eu amo você minha Priya',
-  'Que nunca nos falte vontade de tentar',
-  'Nunca vamos desistir de nós',
-  'Eu escolheria você, em todas as vidas que eu viesse',
-  'Você é a minha razão',
-  'Você é a minha paixão',
-  'Nós vamos conseguir, juntos',
-  'Você é minha, e eu sou seu',
+  'Com você, todo lugar é casa',
+  'Seu riso é a minha música',
+  'Eu te escolho todos os dias',
+  'Você é o meu melhor acaso',
+  'O tempo para quando você chega',
+  'Meu verso favorito fala de você',
+  'Prometo rir das suas piadas',
+  'Cada caminho me leva a você',
+  'Você é calma e é tempestade',
+  'Para sempre começa hoje',
 ]
 export const originalMessages = () => SPECIAL_MESSAGES.map((text) => ({ text, on: true }))
 
@@ -17,17 +17,16 @@ export const originalMessages = () => SPECIAL_MESSAGES.map((text) => ({ text, on
 export const LEAF_TITLES = ['O que amo em você', 'Nossos sonhos e promessas', 'Minha declaração']
 export const LEAF_PLACES = ['a mais alta das três', 'a do meio', 'a mais baixa']
 export const LEAF_MESSAGES = [
-  'Amo seu sorriso, sua voz, seu jeito de ser e cada pequeno detalhe que faz você ser única. Amo suas manias, suas brincadeiras e até suas imperfeições. Amo a maneira como você consegue tornar meus dias melhores simplesmente sendo você. Nunca quero que esqueça o quanto é especial para mim.',
-  'Quero conhecer lugares novos, realizar sonhos e criar inúmeras lembranças ao seu lado. Prometo continuar aprendendo, melhorando e enfrentando as dificuldades junto com você. Que nunca nos falte amor, paciência e vontade de construir nosso futuro de mãos dadas.',
-  'Não prometo ser perfeito, nem que todos os nossos dias serão fáceis. Mas prometo continuar tentando, aprendendo e melhorando ao seu lado. Quero que tenhamos coragem para enfrentar nossas dificuldades e nunca desistir um do outro. Em todas as vidas que eu pudesse viver, ainda desejaria encontrar você.',
+  'Amo o jeito como você canta fora do tom, como ri antes de terminar a piada e como transforma qualquer segunda-feira em um dia bonito.',
+  'Quero acordar em cidades novas, plantar um jardim na varanda e envelhecer dividindo o último pedaço do bolo com você. Que o futuro nos encontre de mãos dadas.',
+  'Se eu pudesse guardar um instante, guardaria aquele primeiro olhar. Tudo o que veio depois só confirmou o que eu já sabia.',
 ]
 export const originalLeaves = () => LEAF_MESSAGES.map((text) => ({ text, on: true }))
 
-// Mensagem de encerramento. Cada quebra de linha é um parágrafo.
-export const CLOSING_MESSAGE = `Talvez o universo não tenha nos aproximado por acaso.
-Talvez algumas almas reconheçam umas às outras e, antes mesmo de se encontrarem, já tenham sido destinadas a se encontrar.
-Infelizmente na nossa vez a proximidade veio acompanhada de inúmeros problemas e empecilhos, mas nós vamos superar e vencer quaisquer que sejam eles
-Me desculpe por ser como sou, eu ainda estou aprendendo a amar...
-E pretendo aprender a amar apenas você!`
+// Mensagem de encerramento de exemplo. Cada quebra de linha é um parágrafo.
+export const CLOSING_MESSAGE = `Dizem que o amor não cabe em palavras.
+Então eu juntei todas as que encontrei,
+em todas as línguas que consegui aprender.
+E todas elas falavam de você, {nome}.`
 // Encerramento das versões anteriores: quem não o editou recebe o novo.
 export const OLD_CLOSING = 'Love has no language,\nyet every language knows how to express it.'
