@@ -7,6 +7,8 @@ import Editor from './ui/Editor.jsx'
 import Explore, { ExploreButton } from './ui/Explore.jsx'
 import ZoomPill from './ui/ZoomPill.jsx'
 import MusicPlayer from './ui/MusicPlayer.jsx'
+import Share from './ui/Share.jsx'
+import CreateOwn from './ui/CreateOwn.jsx'
 import { music } from './lib/music/music.js'
 import { explorer } from './lib/explorer.js'
 import { useSettings } from './lib/settings.js'
@@ -15,9 +17,12 @@ import { clock } from './lib/clock.js'
 
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } }
 
-export default function App() {
-  const [settings, update, reset] = useSettings()
-  const [mode, setMode] = useState(location.hash === '#editor' ? 'edit' : 'show')
+// shared: declaração salva, aberta por /:slug. Só visualização: o editor nem é montado.
+export default function App({ shared = null }) {
+  const [settings, update, reset, openSettings] = useSettings(shared?.config.settings)
+  const [session, setSession] = useState(null) // { slug, code, remote } da declaração salva ou em edição
+  const [sharing, setSharing] = useState(false)
+  const [mode, setMode] = useState(!shared && location.hash === '#editor' ? 'edit' : 'show')
   const [ready, setReady] = useState(false)
   const [playing, setPlaying] = useState(true)
   const [chrome, setChrome] = useState(false) // controles da apresentação visíveis?
@@ -60,10 +65,17 @@ export default function App() {
   const toggle = useCallback(() => setPlaying((p) => !p), [])
   const openEditor = () => { sleep(); setMode('edit') }
   const present = () => { sleep(); setMode('show'); restart() }
+  const openSaved = ({ slug, code, config }) => {
+    openSettings(config.settings)
+    music.open(config.track, false)
+    setSession({ slug, code, remote: true })
+    setMode('edit')
+  }
   const exploring = goal !== null
 
   useEffect(() => {
     const key = (e) => {
+      if (document.querySelector('dialog[open]')) return
       if (e.target.closest?.('input,textarea') || (e.code === 'Space' && e.target.closest?.('button'))) return
       if (e.key === 'Escape' && explorer.zoomed) return explorer.resetZoom()
       if (exploring) {
@@ -74,11 +86,11 @@ export default function App() {
       }
       if (e.code === 'Space') { e.preventDefault(); toggle() }
       if (e.key === 'r') restart()
-      if (e.key === 'e') setMode((m) => (m === 'edit' ? 'show' : 'edit'))
+      if (e.key === 'e' && !shared) setMode((m) => (m === 'edit' ? 'show' : 'edit'))
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
-  }, [toggle, restart, exploring, move, exit])
+  }, [toggle, restart, exploring, move, exit, shared])
 
   // toque curto mostra os controles; arrastar gira a rosa
   const down = useRef(null), lastTap = useRef(0)
@@ -103,19 +115,21 @@ export default function App() {
   if (!supported) return <p className="nogl">Este navegador não tem WebGL 2, necessário para a rosa 3D. Tente abrir no Chrome, Edge, Firefox ou Safari atualizados.</p>
 
   return (
-    <div className={`app ${mode} ${settings.showMusic ? 'with-music' : ''} ${exploring ? 'exploring' : ''} ${zoomed ? 'zoomed' : ''}`}>
+    <div className={`app ${mode} ${settings.showMusic ? 'with-music' : ''} ${exploring ? 'exploring' : ''} ${zoomed ? 'zoomed' : ''} ${shared ? 'shared' : ''}`}>
       <main className="stage" {...stage}>
         <RoseExperience settings={settings} tier={tier} interactive onReady={onRoseReady} />
         <Hud visible={settings.showHud} name={settings.name} ready={ready} />
         <ClosingMessage settings={settings} />
-        {mode === 'show' && <Controls visible={chrome && !exploring} playing={playing} onToggle={() => { toggle(); wake(playing ? 0 : 1800) }} onRestart={() => { restart(); sleep() }} onEdit={openEditor} />}
+        {mode === 'show' && <Controls visible={chrome && !exploring} playing={playing} onToggle={() => { toggle(); wake(playing ? 0 : 1800) }} onRestart={() => { restart(); sleep() }} onEdit={shared ? null : openEditor} />}
+        {shared && <CreateOwn hidden={exploring || zoomed || chrome} />}
         <ExploreButton visible={ready && !exploring && (settings.showExplore || chrome || mode === 'edit')} onClick={() => explore(0)} />
         <ZoomPill onChange={setZoomed} />
-        {exploring && <Explore goal={goal} petals={petals} onMove={move} onGo={go} onRose={() => go('rose')} onExit={exit} />}
+        {exploring && <Explore titles={shared?.config.leafTitles} goal={goal} petals={petals} onMove={move} onGo={go} onRose={() => go('rose')} onExit={exit} />}
         {settings.showMusic && <MusicPlayer />}
         <div className={`loader ${ready ? 'done' : ''}`} role="status"><i>preparando as palavras</i></div>
       </main>
-      {mode === 'edit' && <Editor {...{ settings, update, reset, playing, seek, restart, toggle, present, viewMessage, viewLeaf }} />}
+      {mode === 'edit' && !shared && <Editor {...{ session, onShare: () => setSharing(true), settings, update, reset, playing, seek, restart, toggle, present, viewMessage, viewLeaf }} />}
+      {sharing && <Share settings={settings} session={session} onSession={setSession} onOpen={openSaved} onClose={() => setSharing(false)} />}
     </div>
   )
 }

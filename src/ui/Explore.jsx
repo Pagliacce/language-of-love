@@ -20,7 +20,7 @@ export function ExploreButton({ visible, onClick }) {
 
 // Controles do modo de exploração: cantos de cima e faixa de baixo, longe da superfície.
 // A sequência é uma só: 30 pétalas e depois as 3 folhas. Os botões dizem para onde levam.
-export default function Explore({ goal, petals, onMove, onGo, onRose, onExit }) {
+export default function Explore({ goal, petals, titles = LEAF_TITLES, onMove, onGo, onRose, onExit }) {
   const [hint, setHint] = useState(true)
   useEffect(() => { const id = setTimeout(() => setHint(false), 6000); return () => clearTimeout(id) }, [])
   const cur = typeof goal === 'number' ? petals[goal] : null
@@ -35,7 +35,7 @@ export default function Explore({ goal, petals, onMove, onGo, onRose, onExit }) 
       <div className="explore-bottom">
         <p aria-live="polite">
           {!cur && <span>toque em uma pétala ou folha para ler de perto</span>}
-          {cur?.leaf && <em>Folha {cur.index + 1} de {leafCount} — {LEAF_TITLES[cur.index]}</em>}
+          {cur?.leaf && <em>Folha {cur.index + 1} de {leafCount} — {titles[cur.index]}</em>}
           {cur && !cur.leaf && <span>{cur.message ? `mensagem ${cur.message.index + 1} · ` : ''}pétala {goal + 1} de {petalCount}</span>}
           {cur && !cur.leaf && cur.message && <em>{cur.message.text}</em>}
           {cur && !cur.leaf && !cur.message && hint && <em>arraste para inclinar</em>}

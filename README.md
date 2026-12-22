@@ -2,7 +2,7 @@
 
 Uma rosa 3D construída com 22.186 frases de amor em 117 idiomas. As palavras surgem espalhadas no escuro, formam um botão, o botão se abre, a câmera percorre a flor e tudo termina com uma mensagem abaixo dela.
 
-React 19, Three.js, React Three Fiber e shaders GLSL. Roda só na sua máquina: não há servidor, banco de dados nem hospedagem. Só a música usa a internet.
+React 19, Three.js, React Three Fiber e shaders GLSL. No ar em https://language-of-love.flowers-dev.workers.dev. Cada pessoa pode criar a sua declaração e receber um link próprio.
 
 ## Executar
 
@@ -21,6 +21,7 @@ Abra o endereço `Local` que aparecer no terminal (normalmente `http://localhost
 | --- | --- |
 | `npm run dev` | desenvolvimento, atualiza ao salvar |
 | `npm run build` e `npm run preview` | versão final otimizada, para medir desempenho real |
+| `npm run dev:api` | site com API e banco locais, para testar Save & Share (rode `npm run build` antes) |
 | `npm run build:arquivo-unico` | gera `dist-arquivo-unico/index.html`, que abre com dois cliques |
 
 ## Usar
@@ -119,8 +120,16 @@ Cada idioma tem este formato:
 
 Mais detalhes de funcionamento em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
+## Save & Share
+
+Em Personalizar, **Save & Share** salva tudo o que foi personalizado e cria um link como `/para-maria`. Quem abre o link vê a declaração sem poder editar e, no fim, encontra o convite "Create your own". Depois do primeiro salvamento aparece um código secreto, o único jeito de editar aquele link mais tarde.
+
+Banco de dados, API, código de edição, publicação e testes locais: [`docs/COMPARTILHAMENTO.md`](docs/COMPARTILHAMENTO.md).
+
 ## Limitações conhecidas
 
+- Código de edição perdido não tem recuperação.
+- "Usar um áudio meu" só vai junto no link se o R2 estiver ligado (desligado por padrão).
 - As traduções são expressões correntes de "eu te amo", mas não passaram por revisão de falantes nativos. Alguns idiomas mudam conforme o gênero de quem fala ou de quem ouve (hindi, urdu, punjabi, marata, hebraico, árabe, amárico, hauçá). O arquivo traz uma das formas.
 - Um texto digitado em alfabeto não latino e fora da lista usa a fonte do aparelho.
 - Precisa de WebGL 2 (Chrome, Edge, Firefox e Safari 15 em diante).

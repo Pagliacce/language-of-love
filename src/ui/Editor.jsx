@@ -4,6 +4,7 @@ import { LEAF_PLACES, LEAF_TITLES, originalLeaves, originalMessages } from '../c
 import { music, useMusic } from '../lib/music/music.js'
 import { SCENES, TIME } from '../config/timeline.js'
 import { clock } from '../lib/clock.js'
+import { hasBackup, restoreBackup } from '../lib/settings.js'
 import { useFrameLoop } from './useFrameLoop.js'
 
 const PETALS = [['Rosa', '#e8457f'], ['Vermelha', '#d91f3c'], ['Coral', '#f2694f'], ['Lilás', '#a765e0'], ['Azul', '#3f7df0'], ['Dourada', '#e0a03a'], ['Branca', '#d9cdd2']]
@@ -54,7 +55,7 @@ function MusicSection({ settings, update }) {
   )
 }
 
-export default function Editor({ settings, update, reset, playing, seek, restart, toggle, present, viewMessage, viewLeaf }) {
+export default function Editor({ settings, update, reset, playing, seek, restart, toggle, present, viewMessage, viewLeaf, session, onShare }) {
   const time = useRef(), closing = useRef()
   useFrameLoop(() => {
     const el = time.current
@@ -85,6 +86,8 @@ export default function Editor({ settings, update, reset, playing, seek, restart
           <button onClick={restart}>Recomeçar</button>
           <button className="primary" onClick={present}>Apresentar</button>
         </div>
+        <button className="share-open" onClick={onShare}>Save &amp; Share</button>
+        {session?.remote && <p className="editing">Editando <b>/{session.slug}</b><a href="/">Sair da edição</a></p>}
       </div>
       <div className="fields">
         <nav aria-label="Ir para um momento">{SCENES.map((s) => <button key={s.label} onClick={() => seek(s.t)}>{s.label}</button>)}</nav>
@@ -177,6 +180,7 @@ export default function Editor({ settings, update, reset, playing, seek, restart
             ))}
           </div>
           <button className="quiet" onClick={reset}>Voltar ao padrão</button>
+          {!session?.remote && hasBackup() && <button className="quiet" onClick={restoreBackup}>Recuperar meu rascunho anterior</button>}
         </section>
       </div>
     </aside>

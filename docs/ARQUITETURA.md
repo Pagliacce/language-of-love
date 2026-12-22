@@ -26,6 +26,9 @@ defaults.js / editor
 | `src/shaders` | palavras, partículas e pós-processamento |
 | `src/scene` | cena 3D: palavras, partículas, câmera, efeitos |
 | `src/ui` | contadores, mensagem final, controles, editor |
+| `src/lib/share` | formato salvo, regras do link e chamadas à API |
+| `worker` | API e entrega dos links ([detalhes](COMPARTILHAMENTO.md)) |
+| `migrations` | estrutura do banco D1 |
 | `scripts` | geração dos idiomas e recorte das fontes |
 
 ## Decisões

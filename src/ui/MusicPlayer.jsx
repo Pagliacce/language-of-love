@@ -55,7 +55,7 @@ function Search() {
 // Montado uma única vez na raiz do palco. `memo` sem propriedades: a rosa pode
 // re-renderizar à vontade que o player não percebe.
 export default memo(function MusicPlayer() {
-  const { track, status, message, custom, video: clip } = useMusic()
+  const { track, status, message, custom, video: clip, locked } = useMusic()
   const [open, setOpen] = useState(false)
   const root = useRef(), frame = useRef(), widget = useRef(), spot = useRef(), bar = useRef(), disc = useRef()
 
@@ -123,7 +123,7 @@ export default memo(function MusicPlayer() {
           <section className="music-panel" aria-label="Música">
             {!widgetUp && track.cover && <div className="music-glow" style={{ backgroundImage: `url("${track.cover}")` }} />}
             {widgetUp
-              ? <p className="music-tip">{(spotify ? SPOTIFY_TIP : TIP)[status]}</p>
+              ? <p className="music-tip">{locked && !spotify && status === 'manual' ? 'Toque no play para ouvir.' : (spotify ? SPOTIFY_TIP : TIP)[status]}</p>
               : <><div className="music-now">
               <Cover src={track.cover} className="art" />
               <div><b>{name}</b><small>{track.artist}</small><em>{STATUS[status]}</em></div>
@@ -131,10 +131,10 @@ export default memo(function MusicPlayer() {
             </div>
             <div className="music-bar"><i ref={bar} /></div></>}
             {message && <p className="music-msg" role="alert">{message}</p>}
-            <Search />
+            {!locked && <Search />}
             <div className="music-actions">
-              {custom && <button onClick={() => music.reset()}>Música original</button>}
-              <label className="music-file">Usar um áudio meu<input type="file" accept="audio/*,.mp3,.m4a" onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) music.useFile(f) }} /></label>
+              {!locked && custom && <button onClick={() => music.reset()}>Música original</button>}
+              {!locked && <label className="music-file">Usar um áudio meu<input type="file" accept="audio/*,.mp3,.m4a" onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) music.useFile(f) }} /></label>}
               <button onClick={() => setOpen(false)}>Fechar</button>
             </div>
           </section>

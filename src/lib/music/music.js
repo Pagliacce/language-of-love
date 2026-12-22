@@ -26,12 +26,18 @@ const findFile = () => new Promise((done) => {
   probe.src = file
 })
 
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
-const write = (patch) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })) } catch { /* vale só nesta visita */ } }
+const read = () => { if (!draft) return {}; try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
+const write = (patch) => { if (!draft) return; try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })) } catch { /* vale só nesta visita */ } }
 
 // status: idle | loading | playing | paused | blocked | manual (falta o play no widget) | ended | error
 // video: só para faixas com áudio próprio. false | 'wait' (carregando) | 'on' (o som vem do vídeo)
-let state = { track: preset, status: 'idle', message: '', custom: false, video: false, finding: null }
+// Declaração salva: a faixa vem dela, e o que está guardado neste navegador não é
+// lido nem alterado. locked: página pública, a faixa não pode ser trocada.
+let draft = true
+let localFile = null // o áudio próprio em uso
+const playable = (t) => (t.source === 'file' ? { ...t, url: t.audioKey ? `/api/audio/${t.audioKey}` : t.path } : t)
+
+let state = { locked: false, track: preset, status: 'idle', message: '', custom: false, video: false, finding: null }
 const subs = new Set()
 const set = (patch) => { state = { ...state, ...patch }; subs.forEach((f) => f()) }
 
@@ -189,7 +195,7 @@ export const music = {
     if (started) return
     started = true
     const saved = read(), me = turn
-    if (await findFile()) preset = { source: 'file', url: file, ...base }
+    if (draft && await findFile()) preset = { source: 'file', url: file, ...base }
     if (me !== turn) return // já escolheram outra enquanto isso
     set({ track: preset })
     if (saved.local) {
@@ -197,13 +203,14 @@ export const music = {
       if (me !== turn) return
       if (f?.blob) this.useBlob(f, false)
     } else if (saved.track?.videoId || saved.track?.deezerId || saved.track?.spotifyId) set({ track: saved.track, custom: true })
-    if (state.track.source === 'deezer') {
+    if (state.track.source === 'deezer' && draft) {
       // escolha guardada por uma versão anterior
       const id = await findOnSpotify(state.track)
       if (me !== turn) return
       if (!id) return begin()
       set({ track: { ...state.track, source: 'spotify', spotifyId: id } })
     }
+    if (state.track.source === 'deezer') return begin()
     const spotify = state.track.source === 'spotify'
     if (spotify) getSpotify().open(state.track.spotifyId).catch(() => { /* begin() tenta de novo e avisa */ })
     if (!autoplay) return set({ status: 'paused' })
@@ -232,6 +239,7 @@ export const music = {
     } else begin()
   },
   async choose(track) {
+    if (state.locked) return
     if (track.source === 'deezer') {
       const me = ++turn // o que tocava segue até a nova ser encontrada
       set({ finding: track.deezerId, message: '' })
@@ -243,6 +251,7 @@ export const music = {
     return select(track)
   },
   useLink(text) {
+    if (state.locked) return false
     const song = parseSpotify(text)
     if (song) {
       const track = { source: 'spotify', spotifyId: song, title: 'Música do Spotify', artist: '', cover: '' }
@@ -259,7 +268,8 @@ export const music = {
     this.choose({ source: 'youtube', videoId: id, title: '', artist: '', cover: thumb(id) })
     return true
   },
-  useBlob({ blob, title, artist, cover, videoId }, play = true) {
+  useBlob(data, play = true) {
+    const { blob, title, artist, cover, videoId } = localFile = data
     if (objectUrl) URL.revokeObjectURL(objectUrl)
     if (coverUrl) URL.revokeObjectURL(coverUrl)
     objectUrl = URL.createObjectURL(blob)
@@ -269,6 +279,7 @@ export const music = {
     set({ track, custom: true })
   },
   async useFile(file) {
+    if (state.locked) return
     if (!/^audio\//.test(file.type) && !/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(file.name)) return set({ message: 'Escolha um arquivo de áudio, como MP3 ou M4A.' })
     const tags = await readTags(file)
     // é o áudio da música que já está no disco? então o vídeo dela continua valendo
@@ -276,10 +287,30 @@ export const music = {
     const same = [state.track, preset].find((t) => t.videoId && plain(t.title) && (plain(tags.title).includes(plain(t.title)) || plain(t.title).includes(plain(tags.title))))
     const data = { blob: file, ...tags, videoId: same?.videoId }
     write({ local: true, track: null })
-    saveFile(data)
+    if (draft) saveFile(data)
     this.useBlob(data)
   },
-  reset() { write({ track: null, local: false }); return select(preset, false) },
+  reset() { if (state.locked) return; write({ track: null, local: false }); return select(preset, false) },
+  // passa a usar a faixa de uma declaração salva
+  open(track, locked) {
+    draft = false
+    if (track) preset = playable(track)
+    set({ locked, track: preset, custom: false })
+    if (started) select(preset, false)
+  },
+  // a faixa escolhida, para salvar; local = áudio que só existe neste navegador
+  async snapshot() {
+    for (let i = 0; state.finding && i < 40; i++) await new Promise((r) => setTimeout(r, 200))
+    if (!started) { // disco desligado: a escolha ainda está só guardada
+      const saved = read(), f = saved.local && await loadFile()
+      if (f?.blob) return { local: (localFile = f) }
+      if (saved.track) return { track: saved.track }
+    }
+    const t = state.track
+    if (t.source !== 'file') return { track: t.source === 'youtube' && !t.videoId ? null : t }
+    return t.url.startsWith('blob:') ? { local: localFile } : { track: t.audioKey ? t : { ...t, path: t.url } }
+  },
+  original: () => (preset.source === 'file' && !preset.audioKey ? { ...preset, path: preset.url } : preset),
   search: searchDeezer,
   // fração tocada, para o indicador
   progress() {

@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "language-of-love",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+
+  // Arquivos do site. O que não for arquivo (/api/... e /:slug) cai no Worker.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "none" },
+
+  // Declarações salvas. O id vem do painel: Storage & databases > D1.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "language-of-love", "database_id": "edc7192b-7646-46bc-b79a-b06b2fa2119d", "migrations_dir": "migrations" }
+  ],
+
+  // Freio contra abuso, por visitante e por minuto.
+  "ratelimits": [
+    { "name": "LIMIT_WRITE", "namespace_id": "7101", "simple": { "limit": 8, "period": 60 } },
+    { "name": "LIMIT_CODE", "namespace_id": "7102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMIT_READ", "namespace_id": "7103", "simple": { "limit": 120, "period": 60 } }
+  ]
+
+  // Opcional: compartilhar "Usar um áudio meu". Ative o R2 na conta, crie o
+  // bucket e tire o comentário (ponha uma vírgula depois do colchete acima).
+  // "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "language-of-love-audio" }]
+}

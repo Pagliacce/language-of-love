@@ -203,3 +203,31 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 
 @media (min-width: 900px) and (min-height: 600px) { .show .music:not(.open) { left: 28px; bottom: 18px } .disc { width: 60px; height: 60px } .music-hint { left: 72px; bottom: 13px } .music-card { bottom: 72px } .show.with-music .hud footer, .with-music .ticker { left: 108px } .music.open { left: 28px; bottom: 18px } .music.open .music-card { left: 28px; bottom: calc(92px + var(--kb)) } }
 .music-search li b { font-size: 15px } .music-search div:empty { display: none } .music-search ul { margin: 0 -6px; scrollbar-width: thin; scrollbar-color: #4a3a41 #0000 }
 @media (max-width: 820px) and (orientation: portrait) { .show:not(.exploring) .music:not(.open) .music-card:has(.music-spot.shown) { top: calc(max(12px, env(safe-area-inset-top)) + 142px) } }
+
+/* salvar e compartilhar */
+.editor .share-open { width: 100%; margin-top: 8px; border-color: #7d3853; background: #2a111b; color: #ffdbe6 } .editor .share-open:hover { border-color: var(--rose) }
+.editing { margin-top: 8px; font-size: 13px; color: var(--mute); display: flex; align-items: center; gap: 6px; min-height: 28px } .editing b { font: 400 12px var(--mono); color: #ffe3ea; overflow: hidden; text-overflow: ellipsis } .editing a { margin-left: auto; flex: none; color: var(--rose); padding: 6px 0 }
+.share { width: min(440px, 100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 26px 24px 18px; overflow-y: auto; overscroll-behavior: contain; color: var(--ink); background: radial-gradient(120% 60% at 50% 0, #2b0f1a, #0a0809 70%); border: 1px solid #43232f; border-radius: 22px; box-shadow: 0 0 60px #f07aa31f }
+.share::backdrop { background: #000000b8; backdrop-filter: blur(5px) }
+.share[open] { animation: arrive .3s both }
+.share > form, .share > div { display: grid; gap: 14px }
+.share h2 { font: italic 500 29px/1.12 var(--serif); color: #ffe3ea; padding-right: 34px; overflow-wrap: anywhere }
+.share h2:focus { outline: none } .share .note { line-height: 1.5; color: #bfaeb5 }
+.share .x { position: absolute; right: 12px; top: 14px; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; line-height: 1; color: #bfaeb5 }
+.share .check { display: grid; gap: 7px; font-size: 13px; color: var(--mute) } .share .check output { font: 400 13px/1.4 var(--mono); color: #cdbcc3; overflow-wrap: anywhere } .share .check b { font-weight: 400; color: var(--rose) }
+.share .check > span { min-height: 18px } .share .check.free > span { color: var(--leaf) } .share .check.no > span { color: #ffb3a6 }
+.share .check div { display: flex; flex-wrap: wrap; gap: 8px } .share .check div button { min-height: 40px; padding: 0 13px; border: 1px solid #4a2c38; border-radius: 999px; background: none; font: 400 12px var(--mono); color: #ffdbe6 }
+.share .warn { font-size: 14px; line-height: 1.5; color: #ffc4b8 } .share .good { font-size: 14px; color: var(--leaf) }
+.share .big { min-height: 50px; display: grid; place-items: center; border: 0; border-radius: 999px; background: #f3cdd9; color: #24060f; font-size: 15px; font-weight: 500; text-decoration: none } .share .big:hover { background: #fff } .share .big:disabled { background: #3a2830; color: #a08e96; cursor: default }
+.share .text { min-height: 44px; border: 0; background: none; font-size: 14px; color: var(--rose) }
+.share .keep { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 13px 14px; background: #0c090bb0; border: 1px solid #33202a; border-radius: 14px }
+.share .keep > span { grid-column: 1 / -1; font-size: 13px; color: #bfaeb5 } .share .keep output { min-width: 0; font: 400 13px/1.45 var(--mono); color: #ffe3ea; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all }
+.share .keep button { min-height: 44px; padding: 0 14px; border: 1px solid #5b3344; border-radius: 999px; background: none; font-size: 13px; white-space: nowrap } .share .keep button:hover { border-color: var(--rose) }
+.share .keep p { grid-column: 1 / -1; font-size: 13px; line-height: 1.5; color: #e9c4d0 } .share .secret { border-color: #7d3853 } .share .mono { font-family: var(--mono); font-size: 16px; text-transform: uppercase } .share .mono::placeholder { opacity: .5 }
+@media (max-width: 420px) { .share { padding: 22px 18px 14px } .share .keep { grid-template-columns: 1fr } .share .keep button { justify-self: start } }
+
+/* declaração recebida */
+.create-own { position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 40px); min-height: 44px; display: grid; place-items: center; padding: 0 18px; font: italic 500 17px/1 var(--serif); color: #f3cdd9; text-decoration: underline; text-decoration-color: #f07aa380; text-underline-offset: 6px; text-shadow: 0 0 10px #000, 0 0 4px #000; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 1.4s } .create-own.on { opacity: .85; pointer-events: auto } .create-own.on:hover { opacity: 1 }
+.shared .closing { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 88px) }
+.lost { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(70% 50% at 50% 45%, #2b0f1a, #000) } .lost h1 { font: italic 500 32px/1.15 var(--serif); color: #ffe3ea } .lost p { max-width: 36ch; line-height: 1.5; color: #cdbcc3 } .lost b { font: 400 14px var(--mono) }
+.lost a, .lost button { min-height: 46px; display: grid; place-items: center; padding: 0 20px; border: 1px solid #5b3344; border-radius: 999px; background: none; color: #ffdbe6; text-decoration: none }
